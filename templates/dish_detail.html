@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}{{ dish.name }} - 智慧食堂推荐系统{% endblock %}
+
+{% block content %}
+    <h1>{{ dish.name }}</h1>
+    <div class="dish-detail-card">
+        <img src="{{ dish.image_url }}" alt="{{ dish.name }}" class="dish-detail-image">
+
+        <div>
+            <div class="rating-summary" style="margin-bottom: 20px;">
+                <p style="font-size: 1.4em; color: #e67e22;">
+                    <strong>总体评分:</strong>
+                    {% if dish.average_rating and dish.average_rating > 0 %}
+                        {{ "%.1f"|format(dish.average_rating) }} <span style="font-size: 0.7em;">/ 5.0</span>
+                    {% else %}
+                        暂无评分
+                    {% endif %}
+                </p>
+                <p class="text-secondary" style="font-size: 0.9em;">
+                    共有 **{{ dish.rating_count }}** 次评价
+                </p>
+            </div>
+            <p><strong>菜品ID:</strong> {{ dish.dish_id }}</p>
+            <p><strong>分类:</strong> {{ dish.category }}</p>
+            <p><strong>价格:</strong> ¥{{ "%.2f"|format(dish.price) }}</p>
+            <p><strong>卡路里:</strong> {{ dish.calories }} kcal</p>
+            <p><strong>标签:</strong> {% for tag in dish.tags %}<span class="tag">{{ tag }}</span>{% endfor %}</p>
+            <p><strong>当前销量:</strong> {{ dish.sales_count }} 份</p>
+
+            <form action="{{ url_for('add_to_cart', dish_id=dish.dish_id) }}" method="POST" class="purchase-form">
+                <div class="form-group">
+                    <label for="quantity">购买数量:</label>
+                    <input type="number" id="quantity" name="quantity" value="1" min="1" max="10" required>
+                </div>
+
+                <button type="submit" class="button primary">加入购物车</button>
+            </form>
+            <p style="margin-top: 15px;"><a href="{{ url_for('dishes') }}" class="button secondary small">返回菜品列表</a></p>
+        </div>
+    </div>
+
+<!--    <div class="rating-submission-section" style="margin-top: 30px; border-top: 1px solid #eee; padding-top: 20px;">-->
+<!--        <h2>我的评价</h2>-->
+<!--        <form id="rateDishForm" data-dish-id="{{ dish.dish_id }}">-->
+<!--            <p>您对这道菜的评价是？</p>-->
+<!--            <div class="rating-stars" style="font-size: 2em; color: #f39c12; cursor: pointer;">-->
+<!--                {% for i in range(1, 6) %}-->
+<!--                    <span class="star" data-rating="{{ i }}" style="padding-right: 5px;">☆</span>-->
+<!--                {% endfor %}-->
+<!--            </div>-->
+<!--            <p id="ratingFeedback" style="margin-top: 10px; min-height: 20px;">点击星星评分</p>-->
+<!--            <button type="submit" class="button primary small" style="margin-top: 10px;">提交评分</button>-->
+<!--            <span id="ratingStatus" style="margin-left: 15px; color: #27ae60;"></span>-->
+<!--        </form>-->
+<!--    </div>-->
+{% endblock %}
+
+{% block scripts %}
+<!--    {# 引用一个专门处理评分逻辑的 JS 文件 #}-->
+<!--    <script src="{{ url_for('static', filename='js/rating_logic.js') }}"></script>-->
+    {# 确保主 JS 也被加载，以便处理购物车和 flash 消息 #}
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}菜品列表 - 智慧食堂推荐系统{% endblock %}
+
+{% block content %}
+    <h1>所有菜品</h1>
+
+    {% if dishes_by_category %}
+
+        {% for category_name, dish_list in dishes_by_category %}
+
+            <div class="category-section">
+                <h2 class="category-title">{{ category_name }}</h2>
+
+                <div class="dish-list">
+
+                    {% for dish in dish_list %}
+                        <div class="dish-card">
+
+                            <img src="{{ url_for('static', filename='dish_images/' + dish.dish_id + '.jpg') }}"
+                                 alt="{{ dish.name }}"
+                                 class="dish-image">
+
+                            <div class="dish-info">
+                                <h3><a href="{{ url_for('dish_detail', dish_id=dish.dish_id) }}">{{ dish.name }}</a></h3>
+                                <p class="rating-display">
+                                    <span style="font-weight: bold;">平均评分:</span>
+                                    {% if dish.average_rating and dish.average_rating > 0 %}
+                                        {{ "%.1f"|format(dish.average_rating) }} / 5.0
+                                    {% else %}
+                                        暂无评分
+                                    {% endif %}
+                                    {% if dish.rating_count > 0 %}
+                                        <span class="text-secondary">({{ dish.rating_count }} 次评价)</span>
+                                    {% endif %}
+                                </p>
+                                <p>价格: ¥{{ "%.2f"|format(dish.price) }}</p>
+                                <p>分类: {{ dish.category }}</p>
+
+                                {% if dish.cuisine %}
+                                <p>菜系: {{ dish.cuisine }}</p>
+                                {% endif %}
+
+                                <p>标签: {{ ", ".join(dish.tags) }}</p>
+                                <p>销量: {{ dish.sales_count }}</p>
+                            </div>
+
+                            <form action="{{ url_for('add_to_cart', dish_id=dish.dish_id) }}" method="POST" class="add-to-cart-form">
+                                <div class="dish-actions">
+                                    <input type="number" name="quantity" value="1" min="1" max="10" required class="quantity-input">
+                                    <button type="submit" class="button primary">加入购物车</button>
+                                </div>
+                            </form>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>暂无菜品数据。</p>
+    {% endif %}
+
+{% endblock %}

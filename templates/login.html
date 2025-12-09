@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}登录 - 智慧食堂推荐系统{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <h2>欢迎登录 智慧食堂</h2>
+    <form method="POST" action="{{ url_for('login') }}">
+        <div class="auth-form-group">
+            <label for="username">用户名:</label>
+            <input type="text" id="username" name="username" required>
+        </div>
+        <div class="auth-form-group">
+            <label for="password">密码:</label>
+            <input type="password" id="password" name="password" required>
+        </div>
+        <button type="submit" class="button primary">立即登录</button>
+    </form>
+    <p>默认用户: student_a, student_b, student_c, student_d, student_e (密码均为: password)</p>
+</div>
+{% endblock %}

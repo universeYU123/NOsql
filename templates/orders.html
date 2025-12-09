@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}我的订单 - 智慧食堂推荐系统{% endblock %}
+
+{% block content %}
+    <h1>🧾 我的订单记录</h1>
+
+    {% if orders %}
+        {% for order in orders %}
+            <div class="dish-detail-card" style="margin-bottom: 25px; border-left: 5px solid #3498db;">
+                <h2 style="margin-bottom: 5px; color: #2c3e50;">
+                    订单号: {{ order._id[:8] }}...
+                    <span style="font-size: 0.8em; float: right; color: #555;">下单时间: {{ order.created_at | datetimeformat }}</span>
+                </h2>
+                <p style="border-bottom: 1px dashed #eee; padding-bottom: 10px; margin-bottom: 15px;">
+                    总金额: <strong>¥{{ "%.2f"|format(order.total_amount) }}</strong> | 状态: <span class="tag alert-success" style="padding: 5px 10px; border: none; background-color: #e8f5e9; color: #2e7d32;">{{ order.status | upper }}</span>
+                </p>
+
+                <table class="data-table" style="margin-top: 0; box-shadow: none; border: 1px solid #f2f2f2;">
+                    <thead>
+                        <tr>
+                            <th style="width: 10%;"></th>
+                            <th style="width: 30%;">菜品名称</th>
+                            <th style="width: 10%;">单价</th>
+                            <th style="width: 10%;">数量</th>
+                            <th style="width: 15%;">小计</th>
+                            <th style="width: 25%;">操作/评分</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in order.order_line %}
+                        <tr>
+                            <td><img src="{{ item.dish_image }}" alt="{{ item.dish_name }}" class="dish-image small-thumb"></td>
+                            <td>{{ item.dish_name }}</td>
+                            <td>¥{{ "%.2f"|format(item.price) }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>¥{{ "%.2f"|format(item.subtotal) }}</td>
+
+                            <td>
+                                <div class="rating-area" id="rate-{{ order._id }}-{{ item.dish_id }}">
+                                    <form class="rate-dish-form" style="display: flex; gap: 5px;"
+                                          data-order-id="{{ order._id }}"
+                                          data-dish-id="{{ item.dish_id }}">
+                                        <select name="rating" required style="padding: 5px; border-radius: 4px; font-size: 0.9rem;">
+                                            <option value="" disabled selected>评分</option>
+                                            <option value="5">⭐⭐⭐⭐⭐ (5分)</option>
+                                            <option value="4">⭐⭐⭐⭐ (4分)</option>
+                                            <option value="3">⭐⭐⭐ (3分)</option>
+                                            <option value="2">⭐⭐ (2分)</option>
+                                            <option value="1">⭐ (1分)</option>
+                                        </select>
+                                        <button type="submit" class="button primary small">提交</button>
+                                    </form>
+                                    <span class="rating-status" style="font-size: 0.9em; color: #27ae60; display: none; margin-top: 5px;"></span>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>您还没有任何订单记录。</p>
+        <p><a href="{{ url_for('dishes') }}" class="button primary">去选购菜品</a></p>
+    {% endif %}
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const ratingForms = document.querySelectorAll('.rate-dish-form');
+            const submitApiEndpoint = '{{ url_for("api_rate_dish") }}';
+            const checkApiEndpoint = '{{ url_for("api_check_rating_status") }}';
+
+            // --- 评分提交处理函数 ---
+            const handleSubmit = async (event) => {
+                event.preventDefault();
+
+                const form = event.target;
+                const orderId = form.getAttribute('data-order-id'); // <--- 获取 orderId
+                const dishId = form.getAttribute('data-dish-id');
+                const ratingSelect = form.querySelector('select[name="rating"]');
+                const rating = ratingSelect.value;
+                const submitButton = form.querySelector('button[type="submit"]');
+                const ratingArea = form.closest('.rating-area');
+                const statusSpan = ratingArea.querySelector('.rating-status');
+
+                if (!rating) {
+                    alert('请选择一个评分！');
+                    return;
+                }
+
+                submitButton.disabled = true;
+                submitButton.textContent = '提交中...';
+
+                try {
+                    const response = await fetch(submitApiEndpoint, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            dish_id: dishId,
+                            order_id: orderId, // <--- 提交 orderId
+                            rating: parseInt(rating)
+                        })
+                    });
+
+                    const result = await response.json();
+
+                    if (response.ok) {
+                        // 评分成功
+                        form.style.display = 'none'; // 隐藏表单
+                        statusSpan.textContent = `已评分 ${rating} 星。` || '感谢您的评分！';
+                        statusSpan.style.display = 'block';
+                    } else {
+                        // API 返回错误
+                        throw new Error(result.error || '提交评分失败');
+                    }
+                } catch (error) {
+                    console.error('评分提交错误:', error);
+                    alert('评分失败: ' + error.message);
+
+                    // 恢复按钮状态
+                    submitButton.disabled = false;
+                    submitButton.textContent = '提交';
+                }
+            };
+
+            // --- 页面初始化检查评分状态 ---
+            const checkInitialStatus = async () => {
+                for (const form of ratingForms) {
+                    const orderId = form.getAttribute('data-order-id');
+                    const dishId = form.getAttribute('data-dish-id');
+                    const ratingArea = form.closest('.rating-area');
+                    const statusSpan = ratingArea.querySelector('.rating-status');
+
+                    try {
+                        const response = await fetch(checkApiEndpoint, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ order_id: orderId, dish_id: dishId })
+                        });
+
+                        const result = await response.json();
+
+                        if (result.rated) {
+                            // 已评分，禁用表单并显示状态
+                            form.style.display = 'none';
+                            statusSpan.textContent = `已评分 ${result.rating} 星。`;
+                            statusSpan.style.display = 'block';
+                        }
+                    } catch (error) {
+                        console.error('检查评分状态失败:', error);
+                        // 即使检查失败，也让表单保持可提交状态
+                    }
+                }
+            };
+
+            // 1. 绑定提交事件
+            ratingForms.forEach(form => {
+                form.addEventListener('submit', handleSubmit);
+            });
+
+            // 2. 页面加载完成后检查评分状态 (解决刷新二次提交问题)
+            checkInitialStatus();
+        });
+    </script>
+{% endblock %}

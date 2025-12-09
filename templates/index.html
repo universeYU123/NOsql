@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}主页 - 智慧食堂推荐系统{% endblock %}
+
+{% block content %}
+    <h1>欢迎来到智慧食堂推荐系统！</h1>
+    {% if current_user.is_authenticated %}
+        <p>hello, 不知道吃什么？来看看热门菜单吧！</p>
+        <div class="card-grid">
+            {% if hot_dishes %}
+                <h2>🔥 热门菜品 🔥</h2>
+                <div class="dish-list">
+                    {% for dish in hot_dishes %}
+                    <div class="dish-card">
+                        <img src="{{ dish.image_url }}" alt="{{ dish.name }}" class="dish-image">
+
+                        <div class="dish-info">
+                            <h3><a href="{{ url_for('dish_detail', dish_id=dish.dish_id) }}">{{ dish.name }}</a></h3>
+                            <p>价格: ¥{{ "%.2f"|format(dish.price) }}</p>
+                            <p>分类: {{ dish.category }}</p>
+                            <p>标签: {{ ", ".join(dish.tags) }}</p>
+                            <p>销量: {{ dish.sales_count }}</p>
+                        </div>
+
+                        <form action="{{ url_for('add_to_cart', dish_id=dish.dish_id) }}" method="POST" class="add-to-cart-form">
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit" class="button primary small">加入购物车</button>
+                        </form>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p>暂无热门菜品。</p>
+            {% endif %}
+        </div>
+    {% else %}
+        <p>请<a href="{{ url_for('login') }}">登录</a>以查看个性化推荐和菜品列表。</p>
+    {% endif %}
+{% endblock %}

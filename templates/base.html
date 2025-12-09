@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}智慧食堂推荐系统{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <a href="{{ url_for('index') }}" class="brand">智慧食堂</a>
+                <ul class="nav-links">
+                    <li><a href="{{ url_for('dishes') }}">菜品列表</a></li>
+                    <li><a href="{{ url_for('recommendations') }}">我的推荐</a></li>
+                    <li><a href="{{ url_for('orders') }}">我的订单</a></li>
+                    <li><a href="{{ url_for('analytics') }}">数据分析</a></li>
+
+                    {% if current_user.is_authenticated %}
+                        <li>
+                            <a href="{{ url_for('cart') }}" class="cart-link">
+                                🛒 购物车
+                                {% if cart_count > 0 %}
+                                    <span class="cart-badge">{{ cart_count }}</span>
+                                {% endif %}
+                            </a>
+                        </li>
+                        <li><span class="user-info">欢迎, {{ current_user.username }}</span></li>
+                        <li><a href="{{ url_for('logout') }}" class="button secondary">退出登录</a></li>
+                    {% else %}
+                        <li><a href="{{ url_for('login') }}" class="button primary">登录</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flashes">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 ymx的智慧食堂推荐系统.</p>
+        </div>
+    </footer>
+
+    <!-- 新增：浮动结算栏 -->
+    {% if current_user.is_authenticated %}
+    <div id="checkout-bar" class="checkout-bar hidden">
+        <div class="container flex-row align-center justify-between">
+            <div class="cart-info">
+                <span class="text-secondary">购物车合计 (<span id="cart-count-bar">0</span> 件): </span>
+                <strong id="cart-price-bar" class="text-price">¥0.00</strong>
+            </div>
+            <a href="{{ url_for('cart') }}" id="checkout-button-bar" class="button primary large">
+                去结算
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- 引入 Chart.js 用于数据分析图表 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+    <script src="{{ url_for('static', filename='js/rating_logic.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}我的购物车 - 智慧食堂推荐系统{% endblock %}
+
+{% block content %}
+    <h1>🛒 我的购物车</h1>
+
+    {% if cart_items %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>图片</th>
+                    <th>菜品名称</th>
+                    <th>单价</th>
+                    <th>数量</th>
+                    <th>小计</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in cart_items %}
+                    <tr>
+                        <td><img src="{{ item.dish_image }}" alt="{{ item.dish_name }}" class="dish-image small-thumb"></td>
+                        <td><a href="{{ url_for('dish_detail', dish_id=item.dish_id) }}">{{ item.dish_name }}</a></td>
+                        <td>¥{{ "%.2f"|format(item.dish_price) }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>¥{{ "%.2f"|format(item.subtotal) }}</td>
+                        <td>
+                            <form action="{{ url_for('remove_from_cart', dish_id=item.dish_id) }}" method="POST" style="display:inline;">
+                                <button type="submit" class="button secondary small">移除</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="4" style="text-align: right; font-weight: bold;">总计:</td>
+                    <td colspan="2" style="font-weight: bold;">¥{{ "%.2f"|format(total_price) }}</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <div style="margin-top: 20px; text-align: right;">
+            <form action="{{ url_for('checkout') }}" method="POST" style="display:inline;">
+                <button type="submit" class="button primary large">去结算 ({{ cart_count }} 种菜品)</button>
+            </form>
+        </div>
+    {% else %}
+        <p>您的购物车是空的。</p>
+        <p><a href="{{ url_for('dishes') }}" class="button primary">去选购菜品</a></p>
+    {% endif %}
+{% endblock %}

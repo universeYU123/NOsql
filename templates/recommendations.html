@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}我的推荐 - 智慧食堂推荐系统{% endblock %}
+
+{% block content %}
+
+<h1 class="text-3xl font-bold mb-6 text-gray-800">我的推荐</h1>
+
+<!-- 个性化推荐区域 -->
+
+<h2 class="text-2xl font-semibold mb-4 text-orange-600 border-b pb-2">✨ 个性化推荐 (为您专属定制 猜您喜欢) ✨</h2>
+{% if personalized_recs %}
+<div class="dish-list grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+{% for dish in personalized_recs %}
+<div class="dish-card bg-white p-4 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 transform hover:-translate-y-1 border border-gray-100">
+<img src="{{ dish.image_url }}" alt="{{ dish.name }}" class="dish-image w-full h-48 object-cover rounded-lg mb-3">
+
+            <h3 class="text-xl font-bold text-gray-900 mb-1">
+                <a href="{{ url_for('dish_detail', dish_id=dish.dish_id) }}" class="hover:text-orange-500 transition duration-150">{{ dish.name }}</a>
+            </h3>
+
+            <p class="text-sm text-gray-500 mb-2">分类: {{ dish.category }}</p>
+
+            <!-- 🎯 个性化推荐区域：新增评分展示 -->
+            <div class="rating-display flex items-center mb-2">
+                {% set rating = dish.average_rating | default(0) %}
+                {% set count = dish.rating_count | default(0) %}
+
+                {% if rating > 0 %}
+                    <span class="text-lg text-yellow-500 mr-2">
+                        <!-- 渲染实心星 -->
+                        {% for i in range(rating | round | int) %}⭐{% endfor %}
+                    </span>
+                    <span class="text-base text-gray-800 font-bold">
+                        {{ "%.2f"|format(rating) }}
+                    </span>
+                    <span class="text-sm text-gray-500 ml-2">
+                        ({{ count }} 评价)
+                    </span>
+                {% else %}
+                    <span class="text-sm text-gray-400">暂无评分</span>
+                {% endif %}
+            </div>
+            <!-- 🎯 新增评分展示结束 -->
+
+            <p class="text-base text-gray-600 truncate">标签: {{ ", ".join(dish.tags) }}</p>
+            <p class="text-base text-gray-600 mb-3">销量: <span class="font-semibold">{{ dish.sales_count }}</span></p>
+
+            <div class="flex items-center justify-between mt-4">
+                <p class="text-2xl text-red-600 font-extrabold">¥{{ "%.2f"|format(dish.price) }}</p>
+                <form action="{{ url_for('add_to_cart', dish_id=dish.dish_id) }}" method="POST">
+                    <input type="hidden" name="quantity" value="1">
+                    <button type="submit" class="button primary small bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200 shadow-md">
+                        加入购物车
+                    </button>
+                </form>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+
+{% else %}
+<p class="text-gray-600 p-4 bg-yellow-50 rounded-lg border border-yellow-200">暂无个性化推荐。多进行一些购买和浏览，我们将为您提供更精准的推荐！</p>
+{% endif %}
+
+<!-- 热门菜品推荐区域 -->
+
+{% if hot_recs %}
+<h2 class="text-2xl font-semibold mt-10 mb-4 text-red-600 border-b pb-2">🔥 热门菜品推荐 (您可能也喜欢) 🔥</h2>
+<div class="dish-list grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+{% for dish in hot_recs %}
+<div class="dish-card bg-white p-4 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 transform hover:-translate-y-1 border border-gray-100">
+<img src="{{ dish.image_url }}" alt="{{ dish.name }}" class="dish-image w-full h-48 object-cover rounded-lg mb-3">
+
+            <h3 class="text-xl font-bold text-gray-900 mb-1">
+                <a href="{{ url_for('dish_detail', dish_id=dish.dish_id) }}" class="hover:text-orange-500 transition duration-150">{{ dish.name }}</a>
+            </h3>
+
+            <p class="text-sm text-gray-500 mb-2">分类: {{ dish.category }}</p>
+
+            <!-- 🎯 热门菜品推荐区域：新增评分展示 -->
+            <div class="rating-display flex items-center mb-2">
+                {% set rating = dish.average_rating | default(0) %}
+                {% set count = dish.rating_count | default(0) %}
+
+                {% if rating > 0 %}
+                    <span class="text-lg text-yellow-500 mr-2">
+                        {% for i in range(rating | round | int) %}⭐{% endfor %}
+                    </span>
+                    <span class="text-base text-gray-800 font-bold">
+                        {{ "%.2f"|format(rating) }}
+                    </span>
+                    <span class="text-sm text-gray-500 ml-2">
+                        ({{ count }} 评价)
+                    </span>
+                {% else %}
+                    <span class="text-sm text-gray-400">暂无评分</span>
+                {% endif %}
+            </div>
+            <!-- 🎯 新增评分展示结束 -->
+
+            <p class="text-base text-gray-600 truncate">标签: {{ ", ".join(dish.tags) }}</p>
+            <p class="text-base text-gray-600 mb-3">销量: <span class="font-semibold">{{ dish.sales_count }}</span></p>
+
+            <div class="flex items-center justify-between mt-4">
+                <p class="text-2xl text-red-600 font-extrabold">¥{{ "%.2f"|format(dish.price) }}</p>
+                <form action="{{ url_for('add_to_cart', dish_id=dish.dish_id) }}" method="POST">
+                    <input type="hidden" name="quantity" value="1">
+                    <button type="submit" class="button primary small bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-lg transition duration-200 shadow-md">
+                        加入购物车
+                    </button>
+                </form>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+
+{% endif %}
+
+{% endblock %}
